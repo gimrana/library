@@ -1,0 +1,84 @@
+struct Line {
+    ll k = 0, b = inf;
+
+    Line() = default;
+
+    Line(ll a, ll B) {
+        k = a, b = B;
+    }
+
+    ll get(ll x) const {
+        return k * x + b;
+    }
+
+};
+
+struct node {
+    Line l = Line();
+    int sz = 1;
+    node *L = nullptr, *R = nullptr;
+};
+
+int sz = 1e5 + 1;
+
+
+struct PLiChao {
+
+
+    node *t = nullptr;
+
+    void init() {
+        t = new node();
+    }
+
+    void clear(PLiChao &v, node *x) {
+        if (!x) return;
+        if (x->L) clear(v, x->L);
+        if (x->R) clear(v, x->R);
+        Line l = x->l;
+        x = nullptr;
+        if (l.b != inf)
+            v.add(l);
+    }
+
+    int get_sz(node *v) {
+        if (v) return v->sz;
+        return 0;
+    }
+
+
+    void add(Line l, node *x, int lx, int rx) {
+        if (l.b == inf) return;
+        int m = (lx + rx) >> 1;
+        ll up = l.get(m), down = x->l.get(m);
+        if (up < down)
+            swap(l, x->l);
+        if (lx + 1 == rx) return;
+        if (l.k > x->l.k) {
+            if (!x->L)
+                x->L = new node();
+            add(l, x->L, lx, m);
+        } else {
+            if (!x->R)
+                x->R = new node();
+            add(l, x->R, m, rx);
+        }
+        x->sz = (x->l.b != inf) + get_sz(x->L) + get_sz(x->R);
+    }
+
+    ll get(int i, node *x, int lx, int rx) {
+        if (!x) return inf;
+        if (lx + 1 == rx) return x->l.get(i);
+        int m = (lx + rx) >> 1;
+        if (i < m) return min(x->l.get(i), get(i, x->L, lx, m));
+        else return min(x->l.get(i), get(i, x->R, m, rx));
+    }
+
+    void add(Line l) {
+        add(l, t, -sz, +sz);
+    }
+
+    ll get(int i) {
+        return get(i, t, -sz, sz);
+    }
+};

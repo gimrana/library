@@ -1,0 +1,130 @@
+mt19937 rnd(228);
+
+struct Info {
+    ll mx = 0;
+
+    Info() = default;
+
+    explicit Info(ll x) : mx(x) {}
+};
+
+Info operator+(Info a, Info b) {
+    return Info{max(a.mx, b.mx)};
+}
+
+struct Tag {
+    ll add = 0;
+
+    Tag() = default;
+
+    explicit Tag(int x) : add(x) {}
+};
+
+void apply(Info &a, Tag &b) {
+    a.mx += b.add;
+}
+
+void apply(Tag &a, Tag &b) {
+    a.add += b.add;
+}
+
+using key_type = pair<int, int>;
+
+struct Node {
+    int y = 0, sz = 0;
+    key_type key{};
+    Info mine{}, subtree{};
+    Tag tag{};
+
+    int L = 0, R = 0;
+
+    Node() = default;
+
+    Node(int prior, key_type key, int siz, Info val) : y(prior), key(key), sz(siz), mine(val), subtree(val) {}
+};
+
+void apply(Node &x, Tag &b) {
+    apply(x.tag, b);
+    apply(x.mine, b);
+    apply(x.subtree, b);
+}
+
+vector<Node> t{{}};
+
+int create(Node b = Node()) {
+    t.emplace_back(b);
+    return t.size() - 1;
+}
+
+void apply(int x, Tag b) {
+    apply(t[x], b);
+}
+
+void push(int x) {
+    apply(t[x].L, t[x].tag);
+    apply(t[x].R, t[x].tag);
+    t[x].tag = Tag();
+}
+
+void pull(int x) {
+    t[x].sz = 1 + t[t[x].L].sz + t[t[x].R].sz;
+    t[x].subtree = t[t[x].L].subtree + t[x].mine + t[t[x].R].subtree;
+}
+
+int merge(int l, int r) {
+    if (!l || !r) return l ^ r;
+    push(l), push(r);
+    if (t[l].y > t[r].y) {
+        t[l].R = merge(t[l].R, r);
+        pull(l);
+        return l;
+    } else {
+        t[r].L = merge(l, t[r].L);
+        pull(r);
+        return r;
+    }
+}
+
+//key <= k
+pair<int, int> split_key(int x, key_type k) {
+    if (!x) return {};
+    push(x);
+    if (t[x].key > k) {
+        auto se = split_key(t[x].L, k);
+        t[x].L = se.second;
+        pull(x);
+        return {se.first, x};
+    } else {
+        auto se = split_key(t[x].R, k);
+        t[x].R = se.first;
+        pull(x);
+        return {x, se.second};
+    }
+}
+
+//left contains siz
+pair<int, int> split_sz(int x, int siz) {
+    if (!x) return {};
+    push(x);
+    if (t[t[x].L].sz >= siz) {
+        auto se = split_sz(t[x].L, siz);
+        t[x].L = se.second;
+        pull(x);
+        return {se.first, x};
+    } else {
+        auto se = split_sz(t[x].R, siz - t[t[x].L].sz - 1);
+        t[x].R = se.first;
+        pull(x);
+        return {x, se.second};
+    }
+}
+
+void debug_node(int x, string pref = "") {
+    if (!x) {
+        return;
+    }
+    pref += "->" + to_string(x);
+    debug_node(t[x].L, pref);
+    cout << pref << endl;
+    debug_node(t[x].R, pref);
+}

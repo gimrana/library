@@ -1,0 +1,66 @@
+struct staticLCA {
+    vector<int> depth, ord, tin;
+    vector<vector<int>> st;
+    int n{}, root = 0;
+
+    void dfs(int v, int p, vector<vector<int>> &g) {
+        if (v != root) {
+            depth[v] = depth[p] + 1;
+        }
+
+        tin[v] = ord.size();
+        ord.push_back(v);
+        for (int to: g[v]) {
+            if (to != p) {
+                dfs(to, v, g);
+                ord.push_back(v);
+            }
+        }
+    }
+
+    int func(int a, int b) {
+        return depth[a] < depth[b] ? a : b;
+    }
+
+    staticLCA(vector<vector<int>> &g, int _root = 0) {
+        init(g, _root);
+    }
+
+    staticLCA() = default;
+
+    void init(vector<vector<int>> &g, int _root = 0) {
+        n = g.size();
+        root = _root;
+        depth.assign(n, 0);
+        tin.resize(n);
+
+        dfs(root, -1, g);
+
+        int m = ord.size();
+        int logn = __lg(m) + 1;
+
+        st.resize(logn);
+        st[0] = ord;
+
+        for (int j = 1; j < logn; ++j) {
+            st[j].resize(m - (1 << j) + 1);
+            for (int i = 0; i <= m - (1 << j); ++i) {
+                st[j][i] = func(st[j - 1][i], st[j - 1][i + (1 << (j - 1))]);
+            }
+        }
+    }
+
+    int lca(int a, int b) {
+        int L = min(tin[a], tin[b]), R = max(tin[a], tin[b]) + 1;
+        int lg = __lg(R - L);
+        return func(st[lg][L], st[lg][R - (1 << lg)]);
+    }
+
+    int lca(int a, int b, int c) {
+        return lca(a, b) ^ lca(a, c) ^ lca(b, c);
+    }
+
+    int dist(int a, int b) {
+        return depth[a] + depth[b] - depth[lca(a, b)] * 2;
+    }
+};

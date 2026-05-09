@@ -1,0 +1,31 @@
+template<typename T>
+struct Basis {
+    vector<T> a;
+
+    void insert(T x) {
+        for (auto &i: a) x = min(x, x ^ i);
+        if (x == 0) return;
+        for (auto &i: a) i = min(i, x ^ i);
+        a.push_back(x);
+        sort(a.begin(), a.end());
+    }
+
+    T kth(T k) {
+        int sz = (int) a.size();
+        if (k > (T(1) << sz)) return -1;
+        --k;
+        int ans = 0;
+        for (int i = 0; i < sz; ++i) if (k >> i & 1) ans ^= a[i];
+        return ans;
+    }
+
+    T maxxor(T x = 0) {
+        for (auto &i: a) x = max(x, x ^ i);
+        return x;
+    }
+
+    T minxor(T x = 0) {
+        for (auto &i: a) x = min(x, x ^ i);
+        return x;
+    }
+};

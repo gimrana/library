@@ -1,0 +1,75 @@
+struct Info {
+    ll mxp = 0, mxs = 0, sum = 0, ans = 0;
+
+    Info(int x = 0) : mxp(max(0, x)), mxs(max(0, x)), sum(x), ans(max(0, x)) {};
+
+    friend Info operator+(Info a, Info b) {
+        Info res;
+        res.mxp = max(a.mxp, a.sum + b.mxp);
+        res.mxs = max(b.mxs, b.sum + a.mxs);
+        res.sum = a.sum + b.sum;
+        res.ans = max({a.ans, b.ans, a.mxs + b.mxp});
+        return res;
+    }
+
+    void operator+=(Info b) {
+        (*this) = (*this) + b;
+    }
+};
+
+
+template<class Info, class Merge = plus<Info>>
+struct XORSegmentTree {
+    int sz;
+    vector<vector<Info>> t;
+    const Merge merge;
+
+    XORSegmentTree(vector<Info> A): merge(Merge()) {
+        sz = 1 << (__lg(A.size()) + bool(A.size() & (A.size() - 1)));
+        t = vector<vector<Info>>(sz << 1);
+        for (int i = 0; i < A.size(); i++) {
+            t[sz + i] = {A[i]};
+        }
+        for (int i = sz - 1; i >= 0; i--) {
+            int cnt = t[i << 1].size();
+            t[i].resize(cnt << 1);
+            for (int j = 0; j < cnt; j++) {
+                t[i][j] = merge(t[i << 1][j], t[i << 1 | 1][j]);
+            }
+            for (int j = 0; j < cnt; j++) {
+                t[i][j + cnt] = merge(t[i << 1 | 1][j], t[i << 1][j]);
+            }
+        }
+    }
+
+    XORSegmentTree() = default;
+
+    Info rangeSum(int l, int r, int i, int x, int lx, int rx) {
+        if (rx <= l || r <= lx) {
+            return {};
+        } else if (l <= lx && rx <= r) {
+            return t[x][i];
+        } else {
+            int p = (rx - lx) >> 1, mid = (lx + rx) >> 1;
+            if ((i & p) == 0) {
+                Info resL = rangeSum(l, r, i, x << 1, lx, mid);
+                Info resR = rangeSum(l, r, i, x << 1 | 1, mid, rx);
+                return merge(resL, resR);
+            } else {
+                Info resL = {};
+                if (r >= mid) {
+                    resL = rangeSum(max(l, mid) - p, r - p, i ^ p, x << 1, lx, mid);
+                }
+                Info resR = {};
+                if (l < mid) {
+                    resR = rangeSum(l + p, min(r, mid) + p, i ^ p, x << 1 | 1, mid, rx);
+                }
+                return merge(resR, resL);
+            }
+        }
+    }
+
+    Info rangeSum(int L, int R, int x) {
+        return rangeSum(L, R, x, 1, 0, sz);
+    }
+};

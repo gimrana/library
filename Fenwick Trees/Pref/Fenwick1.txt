@@ -1,0 +1,45 @@
+template<typename T>
+struct Fenwick {
+    int n;
+    vector<T> a;
+
+    Fenwick() = default;
+
+    Fenwick(int n) : n(n), a(n + 1) {}
+
+    void modify(int x, T v) {
+        for (int i = x + 1; i <= n; i += i & -i) {
+            a[i] += v;
+        }
+    }
+
+    void modify(int l, int r, T v) {
+        if (l >= r) return;
+        modify(l, v);
+        modify(r, -v);
+    }
+
+    T sum(int x) {
+        T ans = 0;
+        for (int i = x + 1; i > 0; i -= i & -i) {
+            ans += a[i];
+        }
+        return ans;
+    }
+
+    T rangeSum(int l, int r) { //[l, r)
+        if (l >= r) return 0;
+        return sum(r - 1) - sum(l - 1);
+    }
+
+    int kth(T k) {
+        int x = 0;
+        for (int i = 1 << __lg(n); i; i >>= 1) {
+            if (x + i <= n && k > a[x + i]) {
+                x += i;
+                k -= a[x];
+            }
+        }
+        return x;
+    }
+};

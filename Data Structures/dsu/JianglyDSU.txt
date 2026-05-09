@@ -1,0 +1,20 @@
+struct DSU {
+    vector<int> p, sz;
+    explicit DSU(int n) : p(n), sz(n, 1) {
+        iota(p.begin(), p.end(), 0);
+    }
+    DSU() = default;
+    int get(int x) {
+        while (x != p[x]) x = p[x] = p[p[x]];
+        return x;
+    }
+    bool same(int a, int b) { return get(a) == get(b); }
+    bool unite(int a, int b) {
+        a = get(a), b = get(b);
+        if (a == b) return false;
+        p[b] = a;
+        sz[a] += sz[b];
+        return true;
+    }
+    int size(int a) { return sz[get(a)]; }
+};

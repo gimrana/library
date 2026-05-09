@@ -1,0 +1,48 @@
+pair<vector<int>, vector<int>> LineTree(int n, vector<array<int, 3>> e) {
+    if (!is_sorted(e.begin(), e.end())) {
+        sort(e.begin(), e.end());
+    }
+    int m = (int) e.size();
+    vector<vector<int>> g(m);
+
+    vector<int> p(n + m), sz(n + m, 1), leader(n + m);
+    iota(p.begin(), p.end(), 0);
+    leader = p;
+
+    auto get = [&](auto self, int x) -> int {
+        return p[x] == x ? x : p[x] = self(self, p[x]);
+    };
+
+    auto mrg = [&](int a, int b, int x = -1) {
+        a = get(get, a), b = get(get, b);
+        if (x == -1) x = leader[a];
+        if (a == b) return false;
+        if (sz[a] < sz[b]) swap(a, b);
+        p[b] = a;
+        sz[a] += sz[b];
+        leader[a] = x;
+        return true;
+    };
+
+    for (int i = 0; i < m; ++i) {
+        auto [w, a, b] = e[i];
+        a = leader[get(get, a)], b = leader[get(get, b)];
+        assert(a != b);
+        g[i].push_back(a);
+        g[i].push_back(b);
+        mrg(i + n, b), mrg(i + n, a);
+    }
+
+    vector<int> ord, edges;
+    auto dfs = [&](auto dfs, int v) -> void {
+        if (v < n) {
+            ord.push_back(v);
+        } else {
+            dfs(dfs, g[v - n][0]);
+            edges.push_back(e[v - n][0]);
+            dfs(dfs, g[v - n][1]);
+        }
+    };
+    dfs(dfs, n + m - 1);
+    return {ord, edges};
+}

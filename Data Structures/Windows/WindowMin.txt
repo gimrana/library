@@ -1,0 +1,19 @@
+template<typename T>
+struct WindowMin {
+    deque<T> d;
+
+    void push(T y) {
+        while (!d.empty() && d.back() > y) d.pop_back();
+        d.push_back(y);
+    }
+
+    void pop(T y) {
+        if (d.front() == y) {
+            d.pop_front();
+        }
+    }
+
+    T top() {
+        return d.front();
+    }
+};

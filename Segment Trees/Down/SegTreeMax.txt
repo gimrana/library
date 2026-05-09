@@ -1,0 +1,39 @@
+template<typename T>
+struct SegTreeMax {
+    T neutral = numeric_limits<T>::min() / 2;
+    vector<T> t;
+    int sz;
+
+    SegTreeMax() = default;
+
+    SegTreeMax(int n) : sz(n) {
+        t.assign(sz << 1, neutral);
+    }
+
+    SegTreeMax(const vector<T> &a) : sz(size(a)) {
+        t.assign(sz << 1, neutral);
+        for (int i = 0; i < sz; ++i) {
+            t[i + sz] = a[i];
+        }
+        for (int i = sz - 1; i > 0; --i) {
+            t[i] = max(t[i << 1], t[i << 1 | 1]);
+        }
+    }
+
+
+    void modify(int i, T v) { // check if this is what you need!
+        i += sz;
+        for (t[i] = v; i >>= 1;) {
+            t[i] = max(t[i << 1], t[i << 1 | 1]);
+        }
+    }
+
+    T rangeMax(int l, int r) {
+        T ans = neutral;
+        for (l += sz, r += sz; l < r; l >>= 1, r >>= 1){
+            if (l & 1) ans = max(ans, t[l++]);
+            if (r & 1) ans = max(ans, t[--r]);
+        }
+        return ans;
+    }
+};

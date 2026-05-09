@@ -1,0 +1,112 @@
+template<typename T>
+struct PrimeBasis {
+    vector<T> basis;
+
+    void reducePair(T &a, T &b) {
+        bool swapped = false;
+        if (a < b) {
+            swap(a, b);
+            swapped = true;
+        }
+        while (b > 1 && a % b == 0) {
+            a /= b;
+            if (a < b) {
+                swap(a, b);
+                swapped ^= 1;
+            }
+        }
+        if (swapped) {
+            swap(a, b);
+        }
+    }
+
+    void makePrime(int pos, T &val) {
+        while (basis[pos] % val == 0) {
+            basis[pos] %= val;
+        }
+
+        vector<T> b{basis[pos], val};
+        for (int i = 1; i < b.size(); ++i) {
+            for (int j = 0; j < i; ++j) {
+                reducePair(b[i], b[j]);
+                if (b[i] == 1) {
+                    break;
+                }
+                if (b[j] == 1) {
+                    continue;
+                }
+                T d = gcd(b[i], b[j]);
+                if (d > 1) {
+                    b[i] /= d, b[j] /= d;
+                    b.push_back(d);
+                }
+            }
+        }
+
+        basis[pos] = b[0];
+        val = b[1];
+        for (int i = 2; i < b.size(); ++i) {
+            if (b[i] > 1) {
+                basis.push_back(b[i]);
+            }
+        }
+
+        if (basis[pos] == 1) {
+            swap(basis[pos], basis.back());
+            basis.pop_back();
+        }
+    }
+
+    void add(T val) {
+        for (int i = 0; i < basis.size();) {
+            reducePair(basis[i], val);
+            if (basis[i] == 1) {
+                swap(basis[i], basis.back());
+                basis.pop_back();
+                break;
+            }
+            if (val == 1) {
+                return;
+            }
+            if (gcd(basis[i], val) > 1) {
+                makePrime(i, val);
+            } else {
+                ++i;
+            }
+        }
+        if (val > 1) {
+            basis.push_back(val);
+        }
+    }
+
+    vector<int> factorAll(T x) { // cnt
+        vector<int> ans(basis.size());
+        for (int i = 0; i < basis.size() && x != 1; ++i) {
+            while (x % basis[i] == 0) {
+                x /= basis[i];
+                ++ans[i];
+            }
+        }
+        return ans;
+    }
+
+
+    vector<pair<int, int>> factor(T x) { // i, cnt
+        vector<pair<int, int>> ans;
+        for (int i = 0; i < basis.size() && x != 1; ++i) {
+            int cnt = 0;
+            while (x % basis[i] == 0) {
+                x /= basis[i];
+                ++cnt;
+            }
+            if (cnt > 0) {
+                ans.emplace_back(i, cnt);
+            }
+        }
+        return ans;
+    }
+
+    int size() {
+        return basis.size();
+    }
+};

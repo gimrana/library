@@ -1,0 +1,55 @@
+template<typename T>
+struct SegTreeBigger {
+    vector<T> t;
+    int sz = 1;
+
+    const T inf = numeric_limits<T>::min() / 2;
+
+    void init(int n, vector<T> &g) {
+        while (sz < n) sz <<= 1;
+        t.resize(sz << 1);
+        for (int i = 0; i < n; ++i) t[i + sz] = g[i];
+        for (int i = sz - 1; i > 0; --i) t[i] = max(t[i << 1], t[i << 1 | 1]);
+    }
+
+    void modify(int i, T v) {
+        for (t[i += sz] = v; i >>= 1;) t[i] = max(t[i << 1], t[i << 1 | 1]);
+    }
+
+    int GetFirst(int l, int r, T k, int x, int lx, int rx) {
+        if (l >= rx || lx >= r || t[x] <= k) return -1;
+        if (lx + 1 == rx) return lx;
+        int m = (lx + rx) >> 1;
+        int ans = GetFirst(l, r, k, x << 1, lx, m);
+        if (ans != -1) return ans;
+        return GetFirst(l, r, k, x << 1 | 1, m, rx);
+    }
+
+    T GetMax(int l, int r, int x, int lx, int rx) {
+        if (l >= rx || lx >= r) return inf;
+        if (l <= lx && rx <= r) return t[x];
+        int m = (lx + rx) >> 1;
+        return max(GetMax(l, r, x << 1, lx, m), GetMax(l, r, x << 1 | 1, m, rx));
+    }
+
+    T GetMax(int l, int r) {
+        return GetMax(l, r, 1, 0, sz);
+    }
+
+    int GetLast(int l, int r, T k, int x, int lx, int rx) {
+        if (l >= rx || lx >= r || t[x] <= k) return -1;
+        if (lx + 1 == rx) return lx;
+        int m = (lx + rx) >> 1;
+        int ans = GetLast(l, r, k, x << 1 | 1, m, rx);
+        if (ans != -1) return ans;
+        return GetLast(l, r, k, x << 1, lx, m);
+    }
+
+    int GetLast(int l, int r, T k) {
+        return GetLast(l, r, k, 1, 0, sz);
+    }
+
+    int GetFirst(int l, int r, T k) {
+        return GetFirst(l, r, k, 1, 0, sz);
+    }
+};

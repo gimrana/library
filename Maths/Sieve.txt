@@ -1,0 +1,38 @@
+constexpr int N = 100001, stk_sz = 100000;
+
+int mind[N], stk[stk_sz];
+
+vector<int> divs[N];
+
+void divisors(int x) {
+    int sz = 1;
+    const int val = x;
+    stk[0] = 1;
+    while (x > 1) {
+        int d = mind[x], pw = d, _sz = sz;
+        while (x % d == 0) {
+            for (int j = 0; j < _sz; ++j) {
+                stk[sz++] = stk[j] * pw;
+            }
+            pw *= d;
+            x /= d;
+        }
+    }
+    divs[val] = vector(stk, stk + sz);
+}
+
+void sieve() {
+    vector<int> primes;
+    for (int i = 2; i < N; ++i) {
+        if (mind[i] == 0) {
+            mind[i] = i;
+            primes.push_back(i);
+        }
+        for (int x : primes) {
+            if (x * i >= N || mind[i] < x) {
+                break;
+            }
+            mind[x * i] = x;
+        }
+    }
+}

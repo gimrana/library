@@ -1,0 +1,83 @@
+constexpr int MOD = 998244353;
+
+int power(int a, long long b = MOD - 2) {
+    int res = 1;
+    for (; b > 0; b >>= 1, a = 1LL * a * a % MOD) {
+        if (b & 1) {
+            res = 1LL * res * a % MOD;
+        }
+    }
+    return res;
+}
+
+using Poly = vector<int>;
+
+vector<int> rev, roots{0, 1};
+
+void dft(Poly &a) {
+    int n = a.size();
+    if (n == 1) {
+        return;
+    }
+
+    if (rev.size() != n) {
+        rev.resize(n);
+        int k = __lg(n) - 1;
+        for (int i = 0; i < n; ++i) {
+            rev[i] = rev[i >> 1] >> 1 | (i & 1) << k; // reversed bit representation
+        }
+    }
+
+    if (int(roots.size()) < n) {
+        int k = __builtin_ctz(roots.size());
+        roots.resize(n);
+        while ((1 << k) < n) {
+            int e = power(int(3), (MOD - 1) >> (k + 1));
+            for (int i = 1 << (k - 1); i < (1 << k); i++) {
+                roots[i << 1] = roots[i];
+                roots[i << 1 | 1] = 1LL * roots[i] * e % MOD;
+            }
+            k++;
+        }
+    }
+
+    for (int i = 0; i < n; ++i) {
+        if (rev[i] < i) {
+            swap(a[rev[i]], a[i]);
+        }
+    }
+    for (int k = 1; k < n; k <<= 1) {
+        for (int i = 0; i < n; i += k << 1) {
+            for (int j = 0; j < k; ++j) {
+                int u = a[i + j], v = 1LL * a[i + j + k] * roots[k + j] % MOD;
+                a[i + j] = u + v >= MOD ? u + v - MOD : u + v;
+                a[i + j + k] = u >= v ? u - v : u - v + MOD;
+            }
+        }
+    }
+}
+
+void idft(Poly &a) {
+    dft(a);
+    reverse(a.begin() + 1, a.end());
+    int n = MOD + (1 - MOD) / a.size();
+    for (int &x : a) {
+        x = 1LL * x * n % MOD;
+    }
+}
+
+Poly operator*(Poly a, Poly b) {
+    if (a.empty() || b.empty()) {
+        return {};
+    }
+    int init = a.size() + b.size() - 1;
+    int siz = 1 << (__lg(init) + !!(init & (init - 1)));
+    a.resize(siz), b.resize(siz);
+    dft(a), dft(b);
+    for (int i = 0; i < siz; ++i) {
+        a[i] = 1LL * a[i] * b[i] % MOD;
+    }
+    idft(a);
+    a.resize(init);
+    return a;
+}

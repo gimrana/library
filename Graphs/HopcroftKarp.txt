@@ -1,0 +1,61 @@
+struct HopcroftKarp {
+    vector<vector<int>> adj;
+    vector<int> pr, d;
+    int n{}, m{};
+
+    HopcroftKarp() = default;
+    HopcroftKarp(int n, int m) : n(n), m(m), adj(n + m + 1), pr(n + m + 1), d(n + m + 1) {}
+
+    void addEdge(int a, int b) {
+        assert(0 <= a && a < n && 0 <= b && b < m);
+        ++a, ++b;
+        adj[a].push_back(n + b), adj[n + b].push_back(a);
+    }
+
+    bool bfs() {
+        fill(d.begin(), d.end(), -1);
+        queue<int> q;
+        for (int i = 1; i <= n; ++i) {
+            if (pr[i] == 0) {
+                d[i] = 0;
+                q.push(i);
+            }
+        }
+        while (!q.empty()) {
+            int v = q.front();
+            q.pop();
+            for (int to : adj[v]) {
+                if (d[pr[to]] == -1) {
+                    d[pr[to]] = d[v] + 1;
+                    q.push(pr[to]);
+                }
+            }
+        }
+        return d[0] != -1;
+    }
+
+    bool dfs(int v) {
+        if (!v) {
+            return true;
+        }
+        for (int to : adj[v]) {
+            if (d[pr[to]] == d[v] + 1 && dfs(pr[to])) {
+                pr[to] = v, pr[v] = to;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    int matching() {
+        int ans = 0;
+        while (bfs()) {
+            for (int v = 1; v <= n; ++v) {
+                if (pr[v] == 0 && dfs(v)) {
+                    ans += 1;
+                }
+            }
+        }
+        return ans;
+    }
+};

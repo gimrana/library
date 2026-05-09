@@ -1,0 +1,39 @@
+struct SmartFenwick {
+    vector<ll> k, b;
+    int n;
+
+    SmartFenwick() = default;
+    SmartFenwick(int n) : n(n), k(n + 1), b(n + 1) {}
+
+    void init(int m) {
+        n = m;
+        k.assign(n + 1, 0), b.assign(n + 1, 0);
+    }
+
+    void sufAdd(int i, ll K, ll B) {
+        for (int x = i + 1; x <= n; x += x & -x) {
+            k[x] += K, b[x] += B;
+        }
+    }
+
+    void modify(int i, ll val) {
+        sufAdd(i, 0, val);
+    }
+
+    void modify(int l, int r, ll val) {
+        sufAdd(l, val, -(l - 1) * val);
+        sufAdd(r, -val, (r - 1) * val);
+    }
+
+    ll sum(int i) {
+        ll K = 0, B = 0;
+        for (int x = i + 1; x > 0; x -= x & -x) {
+            K += k[x], B += b[x];
+        }
+        return K * i + B;
+    }
+
+    ll rangeSum(int l, int r) {
+        return sum(r - 1) - sum(l - 1);
+    }
+};

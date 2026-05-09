@@ -1,0 +1,49 @@
+struct DSU {
+    vector<int> p, sz;
+    vector<pair<int, int>> stk;
+    int n{};
+
+    DSU() = default;
+
+    DSU(int n) : n(n), p(n), sz(n, 1) {
+        iota(p.begin(), p.end(), 0);
+        stk.clear();
+    }
+
+    int leader(int a) {
+        return p[a] == a ? a : leader(p[a]);
+    }
+
+    bool unite(int a, int b) {
+        a = leader(a), b = leader(b);
+        if (a == b) {
+            return false;
+        }
+        if (sz[a] < sz[b]) {
+            swap(a, b);
+        }
+        sz[a] += sz[b];
+        p[b] = a;
+        stk.back() = {a, b};
+        return true;
+    }
+
+    bool same(int a, int b) {
+        return leader(a) == leader(b);
+    }
+
+    void undo() {
+        assert(!stk.empty());
+        auto [a, b] = stk.back();
+        stk.pop_back();
+        if (a != -1) {
+            p[b] = b;
+            sz[a] -= sz[b];
+        }
+    }
+
+    void update(pair<int, int> a) {
+        stk.emplace_back(-1, -1);
+        unite(a.first, a.second);
+    }
+};

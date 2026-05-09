@@ -1,0 +1,186 @@
+struct Line {
+    mutable ll k, b, p;
+    Line(ll k, ll m, ll p = 0) : k(k), b(m), p(p) {}
+    Line() = default;
+    bool operator<(const Line& o) const { return k < o.k; }
+    bool operator<(ll x) const { return p < x; }
+};
+
+// (for doubles, use inf = nl<db>::max(), div(a,b) = a/b)
+// query(x)->max, so if you want min => add -k and -b
+// source: codeforces.com/blog/entry/11155?#comment-688428
+class LineContainer : multiset<Line, less<>> {
+    static constexpr ll INF_cht = numeric_limits<ll>::max();
+
+    ll div(ll a, ll b) { // floored division
+        return a / b - ((a ^ b) < 0 && a % b);
+    }
+
+    bool intersect(iterator x, iterator y) {
+        if (y == end()) {
+            return x->p = INF_cht, 0;
+        }
+        if (x->k == y->k) {
+            x->p = x->b > y->b ? INF_cht : -INF_cht;
+        } else {
+            x->p = div(y->b - x->b, x->k - y->k);
+        }
+        return x->p >= y->p;
+    }
+
+public:
+    void add(ll k, ll m) {
+        auto z = insert({k, m, 0}), y = z++, x = y;
+        while (intersect(y, z)) {
+            z = erase(z);
+        }
+        if (x != begin() && intersect(--x, y)) {
+            intersect(x, y = erase(y));
+        }
+        while ((y = x) != begin() && (--x)->p >= y->p) {
+            intersect(x, erase(y));
+        }
+    }
+
+    int siz() {
+        return size();
+    }
+
+    ll query(ll x) {
+        assert(!empty());
+        auto l = *lower_bound(x);
+        return l.k * x + l.b;
+    }
+};
+
+
+
+struct Line {
+    mutable double k, b, p;
+    Line(double k, double m, double p = 0) : k(k), b(m), p(p) {}
+    Line() = default;
+    bool operator<(const Line& o) const { return k < o.k; }
+    bool operator<(double x) const { return p < x; }
+};
+
+// (for doubles, use inf = nl<db>::max(), div(a,b) = a/b)
+// query(x)->max, so if you want min => add -k and -b
+// source: codeforces.com/blog/entry/11155?#comment-688428
+class LineContainer : multiset<Line, less<>> {
+    static constexpr double INF_cht = numeric_limits<double>::max();
+
+    double div(double a, double b) { // floored division
+        return a / b;
+    }
+
+    bool intersect(iterator x, iterator y) {
+        if (y == end()) {
+            return x->p = INF_cht, 0;
+        }
+        if (x->k == y->k) {
+            x->p = x->b > y->b ? INF_cht : -INF_cht;
+        } else {
+            x->p = div(y->b - x->b, x->k - y->k);
+        }
+        return x->p >= y->p;
+    }
+
+public:
+    void add(double k, double m) {
+        auto z = insert({k, m, 0}), y = z++, x = y;
+        while (intersect(y, z)) {
+            z = erase(z);
+        }
+        if (x != begin() && intersect(--x, y)) {
+            intersect(x, y = erase(y));
+        }
+        while ((y = x) != begin() && (--x)->p >= y->p) {
+            intersect(x, erase(y));
+        }
+    }
+
+    int siz() {
+        return size();
+    }
+
+    double query(double x) {
+        assert(!empty());
+        auto l = *lower_bound(x);
+        return l.k * x + l.b;
+    }
+};
+
+
+
+
+//mine :D
+
+struct Line {
+    mutable double k, b, p = 0;
+
+    Line() = default;
+    Line(double k, double b, double p = 0) : k(k), b(b), p(p) {}
+
+    bool operator<(Line oth) const {
+        return k < oth.k;
+    }
+
+    bool operator<(double x) const {
+        return p < x;
+    }
+};
+
+//query(x)->max
+class LineContainer : multiset<Line, less<>> {
+    static constexpr double INF = numeric_limits<double>::max();
+
+    double div(double x, double y) {
+        return x / y;
+    }
+
+    bool intersect(iterator x, iterator y) {
+        if (y == end()) {
+            return x->p = INF, false;
+        }
+
+        if (x->k == y->k) {
+            x->p = (x->b <= y->b) ? x->p = -INF : x->p = INF;
+        } else {
+            x->p = div(x->b - y->b, y->k - x->k);
+        }
+
+        return x->p >= y->p;
+    }
+
+public:
+
+    void add(Line k) {
+        auto z = insert(k);
+        auto y = z++;
+        auto x = y;
+
+        while (intersect(y, z)) {
+            z = erase(z);
+        }
+
+        if (x != begin() && intersect(--x, y)) {
+            intersect(x, y = erase(y));
+        }
+
+        while ((y = x) != begin() && (--x)->p >= y->p) {
+            intersect(x, erase(y));
+        }
+    }
+
+    int siz() {
+        return size();
+    }
+
+    double query(double x) {
+        assert(!empty());
+
+        auto l = *lower_bound(x);
+
+        return l.k * x + l.b;
+    }
+};

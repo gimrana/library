@@ -1,0 +1,109 @@
+struct DynamicMST {
+    struct dsu {
+        vector<int> p, sz;
+
+        dsu(int _n) {
+            p.resize(_n);
+            iota(p.begin(), p.end(), 0);
+            sz.assign(_n, 1);
+        }
+
+        dsu() = default;
+
+        int get(int x) {
+            return p[x] == x ? x : p[x] = get(p[x]);
+        }
+
+        bool unite(int a, int b) {
+            a = get(a), b = get(b);
+            if (a == b) return false;
+            if (sz[a] < sz[b]) swap(a, b);
+            p[b] = a;
+            sz[a] += sz[b];
+            return true;
+        }
+    };
+
+    struct Edge {
+        int l, r;
+        int u, v, w;
+
+        bool operator<(Edge b) const {
+            return w < b.w;
+        }
+    };
+
+    vector<Edge> intervals, last;
+    const int n;
+    int q = 0;
+
+    DynamicMST(int n, vector<array<int, 3>> edges) : n(n) { //u, v, w
+        int m = edges.size();
+        last.resize(m);
+        intervals.clear();
+        for (int i = 0; i < m; ++i) {
+            last[i].l = 0, last[i].u = edges[i][0], last[i].v = edges[i][1], last[i].w = edges[i][2];
+        }
+        q = 0;
+    }
+
+    void update(int i, int x) {
+        ++q;
+        last[i].r = q;
+        intervals.push_back(last[i]);
+        last[i].w = x, last[i].l = q;
+    }
+
+    vector<ll> ans;
+
+    void solve(int lx, int rx, vector<Edge> e, int sz, ll cost = 0) {
+        e.erase(stable_partition(e.begin(), e.end(), [&](Edge edge) {
+            return edge.r > lx && edge.l < rx;
+        }), e.end());
+
+        dsu d1(sz), d2(sz);
+        for (auto [l, r, u, v, w]: e) {
+            if (l > lx || r < rx) {
+                d1.unite(u, v);
+            }
+        }
+        for (auto [l, r, u, v, w]: e) {
+            if (l <= lx && rx <= r && d1.unite(u, v)) {
+                cost += w;
+                d2.unite(u, v);
+            }
+        }
+
+        if (lx + 1 == rx) {
+            ans[lx] = cost;
+            return;
+        }
+
+        int cnt = 0;
+        vector<int> id(sz);
+        for (int i = 0; i < sz; ++i) {
+            if (d2.get(i) == i) {
+                id[i] = cnt++;
+            }
+        }
+        dsu d(cnt);
+        for (auto &[l, r, u, v, w] : e) {
+            u = id[d2.get(u)], v = id[d2.get(v)];
+            if (l <= lx && rx <= r && !d.unite(u, v)) {
+                l = rx + 228, r = lx - 228;
+            }
+        }
+        int mid = (lx + rx) >> 1;
+        solve(lx, mid, e, cnt, cost), solve(mid, rx, e, cnt, cost);
+    }
+
+    vector<ll> answer() {
+        for (auto [l, r, u, v, w] : last) {
+            intervals.push_back({l, q + 1, u, v, w});
+        }
+        sort(intervals.begin(), intervals.end());
+        ans.resize(q + 1);
+        solve(0, q + 1, intervals, n);
+        return ans;
+    }
+};

@@ -1,0 +1,51 @@
+template<typename T>
+struct XORSegmentTree {
+    int sz;
+    vector<T> t;
+
+    XORSegmentTree() = default;
+
+    XORSegmentTree(int n) {
+        sz = 1 << (__lg(n) + bool(n & (n - 1)));
+        t.assign(sz << 1, 0);
+    }
+
+    XORSegmentTree(vector<T> a) {
+        sz = 1 << (__lg(a.size()) + bool(a.size() & (a.size() - 1)));
+        t.assign(sz << 1, 0);
+
+        copy(a.begin(), a.end(), t.begin() + sz);
+        for (int i = sz - 1; i > 0; --i) pull(i);
+    }
+
+    void pull(int x) {
+        t[x] = t[x << 1] + t[x << 1 | 1];
+    }
+
+    //sum of a[p ^ i] over all l <= p < r
+    T rangeSum(int x, int lx, int rx, int l, int r, int i) {
+        if (lx >= r || l >= rx) return 0;
+        if (l <= lx && rx <= r) return t[x];
+        int mid = (lx + rx) >> 1, p = (rx - lx) >> 1;
+        if (i & p) {
+            T sum = 0;
+            if (l < mid) {
+                sum += rangeSum(x << 1 | 1, mid, rx, l + p, min(r, mid) + p, i);
+            }
+            if (r > mid) {
+                sum += rangeSum(x << 1, lx, mid, max(mid, l) - p, r - p, i);
+            }
+            return sum;
+        } else {
+            return rangeSum(x << 1, lx, mid, l, r, i) + rangeSum(x << 1 | 1, mid, rx, l, r, i);
+        }
+    }
+
+    T rangeSum(int l, int r, int i) {
+        return rangeSum(1, 0, sz, l, r, i);
+    }
+
+    void modify(int i, T val) {
+        for (t[i += sz] += val; i >>= 1;) pull(i);
+    }
+};

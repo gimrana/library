@@ -1,0 +1,176 @@
+struct Tag {
+    ll add = 0;
+    Tag() = default;
+    explicit Tag(ll x) {
+        add = x;
+    }
+    void apply(const Tag &t) {
+        add += t.add;
+    }
+};
+
+struct Info {
+    ll mn = 1e9, cnt = 0;
+
+    Info() = default;
+    Info(ll x, ll y) : mn(x), cnt(y) {}
+
+    void apply(const Tag &b) {
+        mn += b.add;
+    }
+};
+
+Info operator+(const Info &a, const Info &b) {
+    return a.mn < b.mn ? a : b.mn < a.mn ? b : Info{a.mn, a.cnt + b.cnt};
+}
+
+template<class Info, class Tag, class Merge = plus<Info>>
+struct LazySegmentTree {
+    const int sz{};
+    const Merge merge;
+    vector<Info> t;
+    vector<Tag> tag;
+
+    LazySegmentTree() = default;
+
+    LazySegmentTree(int n, const Info &v = Info()) : sz(1 << (__lg(n) + bool(n & (n - 1)))), merge(Merge()) {
+        t.assign(sz << 1, Info());
+        tag.assign(sz << 1, {});
+        for (int i = 0; i < n; ++i) {
+            t[i + sz] = v;
+        }
+        for (int i = sz - 1; i > 0; --i) {
+            pull(i);
+        }
+    }
+
+    LazySegmentTree(const vector<Info> &a) : sz(1 << (__lg(size(a)) + bool(size(a) & (int(size(a)) - 1)))),
+                                             merge(Merge()) {
+        t.resize(sz << 1), tag.assign(sz << 1, {});
+        for (int i = 0; i < int(a.size()); ++i) {
+            t[i + sz] = a[i];
+        }
+        for (int i = sz - 1; i > 0; --i) {
+            pull(i);
+        }
+    }
+
+    void pull(int x) {
+        t[x] = merge(t[x << 1], t[x << 1 | 1]);
+    }
+
+    void apply(int p, const Tag &v) {
+        t[p].apply(v);
+        tag[p].apply(v);
+    }
+
+    void push(int x) {
+        apply(x << 1, tag[x]);
+        apply(x << 1 | 1, tag[x]);
+        tag[x] = Tag();
+    }
+
+    void modify(int i, const Info v, int x, int lx, int rx) {
+        if (rx - lx == 1) {
+            t[x] = v;
+            return;
+        }
+        int m = (lx + rx) >> 1;
+        push(x);
+        if (i < m) {
+            modify(i, v, x << 1, lx, m);
+        } else {
+            modify(i, v, x << 1 | 1, m, rx);
+        }
+        pull(x);
+    }
+
+    void modify(int p, const Info v) {
+        modify(p, v, 1, 0, sz);
+    }
+
+    Info rangeQuery(int l, int r, int x, int lx, int rx) {
+        if (l >= rx || lx >= r) {
+            return Info();
+        }
+        if (l <= lx && rx <= r) {
+            return t[x];
+        }
+        int m = (lx + rx) >> 1;
+        push(x);
+        return merge(rangeQuery(l, r, x << 1, lx, m), rangeQuery(l, r, x << 1 | 1, m, rx));
+    }
+
+    Info rangeQuery(int l, int r) {
+        return rangeQuery(l, r, 1, 0, sz);
+    }
+
+    void rangeApply(int l, int r, const Tag v, int x, int lx, int rx) {
+        if (l >= rx || lx >= r) {
+            return;
+        }
+        if (l <= lx && rx <= r) {
+            apply(x, v);
+            return;
+        }
+        int m = (lx + rx) >> 1;
+        push(x);
+        rangeApply(l, r, v, x << 1, lx, m);
+        rangeApply(l, r, v, x << 1 | 1, m, rx);
+        pull(x);
+    }
+
+    void rangeApply(int l, int r, Tag v) {
+        rangeApply(l, r, v, 1, 0, sz);
+    }
+
+    template<class F>
+    int findFirst(int p, int l, int r, int x, int y, F &&pred) {
+        if (l >= y || r <= x) {
+            return -1;
+        }
+        if (l >= x && r <= y && !pred(t[p])) {
+            return -1;
+        }
+        if (r - l == 1) {
+            return l;
+        }
+        push(p);
+        int m = (l + r) / 2;
+        int res = findFirst(p << 1, l, m, x, y, pred);
+        if (res == -1) {
+            res = findFirst(p << 1 | 1, m, r, x, y, pred);
+        }
+        return res;
+    }
+
+    template<class F>
+    int findFirst(int l, int r, F &&pred) {
+        return findFirst(1, 0, sz, l, r, pred);
+    }
+
+    template<class F>
+    int findLast(int p, int l, int r, int x, int y, F &&pred) {
+        if (l >= y || r <= x) {
+            return -1;
+        }
+        if (l >= x && r <= y && !pred(t[p])) {
+            return -1;
+        }
+        if (r - l == 1) {
+            return l;
+        }
+        push(p);
+        int m = (l + r) >> 1;
+        int res = findLast(p << 1 | 1, m, r, x, y, pred);
+        if (res == -1) {
+            res = findLast(p << 1, l, m, x, y, pred);
+        }
+        return res;
+    }
+
+    template<class F>
+    int findLast(int l, int r, F &&pred) {
+        return findLast(1, 0, sz, l, r, pred);
+    }
+};

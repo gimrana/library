@@ -1,0 +1,61 @@
+int power(int a, int p, int MOD) {
+    int res = 1;
+    for (; p > 0; p >>= 1, a = 1LL * a * a % MOD) if (p & 1) res = 1LL * res * a % MOD;
+    return res;
+}
+
+int inv(int a, int MOD) {
+    return power(a, MOD - 2, MOD);
+}
+
+pair<int, vector<int>> Gauss(vector<vector<int>> a, int MOD) {
+    int n = a.size(), m = a[0].size() - 1;
+
+    vector<int> where(m, -1);
+    for (int i = 0, j = 0; i < n && j < m; j += 1) {
+        for (int k = i; k < n; ++k) {
+            if (a[k][j]) {
+                swap(a[k], a[i]);
+                break;
+            }
+        }
+
+        if (a[i][j] == 0) {
+            continue;
+        }
+
+        where[j] = i;
+        for (int k = 0; k < n; ++k) {
+            if (k != i) {
+                int c = 1LL * a[k][j] * inv(a[i][j], MOD) % MOD;
+                for (int t = j; t <= m; ++t) {
+                    a[k][t] = (a[k][t] - 1LL * a[i][t] * c) % MOD + MOD;
+                    if (a[k][t] >= MOD) a[k][t] -= MOD;
+                }
+            }
+        }
+
+        ++i;
+    }
+
+    vector<int> ans(m);
+    int cnt = 0;
+    for (int j = 0; j < m; ++j) {
+        if (where[j] != -1) {
+            ans[j] = 1LL * a[where[j]][m] * inv(a[where[j]][j], MOD) % MOD;
+        } else {
+            cnt += 1;
+        }
+    }
+
+    for (int i = 0; i < n; ++i) {
+        int sum = 0;
+        for (int j = 0; j < m; ++j) {
+            sum = (sum + 1LL * a[i][j] * ans[j]) % MOD;
+        }
+        if ((a[i][m] - sum) % MOD != 0) {
+            return {-1, {}};
+        }
+    }
+    return {cnt, ans};
+}

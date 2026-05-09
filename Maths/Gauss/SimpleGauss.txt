@@ -1,0 +1,54 @@
+using db = double;
+
+constexpr db eps = 1e-9;
+
+pair<int, vector<db>> Gauss(vector<vector<db>> a) {
+    int n = a.size(), m = a[0].size() - 1;
+
+    vector<int> where(m, -1);
+    for (int i = 0, j = 0; i < n && j < m; j += 1) {
+        for (int k = i + 1; k < n; ++k) {
+            if (abs(a[k][j]) > abs(a[i][j])) {
+                swap(a[k], a[i]);
+            }
+        }
+
+        if (abs(a[i][j]) < eps) {
+            continue;
+        }
+
+        where[j] = i;
+        for (int k = 0; k < n; ++k) {
+            if (k != i) {
+                db c = a[k][j] / a[i][j];
+                for (int t = j; t <= m; ++t) {
+                    a[k][t] -= a[i][t] * c;
+                }
+            }
+        }
+
+        ++i;
+    }
+
+    vector<db> ans(m);
+    bool independent = false;
+    for (int j = 0; j < m; ++j) {
+        if (where[j] != -1) {
+            ans[j] = a[where[j]][m] / a[where[j]][j];
+        } else {
+            independent = true;
+        }
+    }
+
+    for (int i = 0; i < n; ++i) {
+        db sum = 0;
+        for (int j = 0; j < m; ++j) {
+            sum += a[i][j] * ans[j];
+        }
+        if (abs(sum - a[i][m]) > eps) {
+            return {0, {}};
+        }
+    }
+
+    return {independent ? 2 : 1, ans};
+}

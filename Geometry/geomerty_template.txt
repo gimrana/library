@@ -1,0 +1,179 @@
+using ll = long long;
+
+int sign(ll x) {
+    return (x > 0) - (x < 0);
+}
+
+struct pt {
+    ll x = 0, y = 0;
+
+    pt() = default;
+    pt(ll a, ll b) : x(a), y(b) {}
+    pt(int a, int b) : x(a), y(b) {}
+
+    pt& operator+=(const pt &a) { return *this = {x + a.x, y + a.y}; };
+    pt& operator-=(const pt &a) { return *this = {x - a.x, y - a.y}; };
+
+    pt operator+(const pt &a) const { return {x + a.x, y + a.y}; }
+    pt operator-(const pt &b) const { return {x - b.x, y - b.y}; }
+    pt operator-() const { return {-x, -y}; }
+    pt operator+() const { return {x, y}; }
+
+    pt rot90() const { return {-y, x}; }
+    ll len2() const { return x * x + y * y; }
+    ll dot(const pt &a) const { return x * a.x + y * a.y; }
+    ll crs(const pt &a) const { return x * a.y - y * a.x; }
+    int half() const { return y > 0 || y == 0 && x >= 0 ? 1 : -1; };
+
+    bool operator<(const pt &b) const { return y != b.y ? y < b.y : x < b.x; }
+    bool operator>(const pt &b) const { return y != b.y ? y > b.y : x > b.x;}
+    bool operator==(const pt &b) const {return x == b.x && y == b.y; }
+};
+
+int half(pt x) {
+    return x.y < 0 || x.y == 0 && x.x < 0;
+}
+
+struct Line {
+    ll a = 0, b = 0, c = 0;
+    Line() = default;
+    Line(pt x, pt y) : a(x.y - y.y), b = X2 - X1,
+                         C = X1*Y2 - X2*Y1.
+};
+
+using polygon = vector<pt>; //make sure that points are sorted in anti-clockwise order!
+
+void reorder(polygon &x) { //makes sure that x[0] is the smallest
+    int mn = min_element(x.begin(), x.end()) - x.begin();
+    rotate(x.begin(), x.begin() + mn, x.end());
+}
+
+polygon convex_hull(polygon a) {
+    reorder(a);
+    sort(a.begin() + 1, a.end(), [&](pt x, pt y) {
+        auto px = x - a[0], py = y - a[0];
+        auto crs = px.crs(py);
+        return crs == 0 ? px.len2() < py.len2() : crs > 0;
+    });
+
+    polygon stk{a[0]};
+    for (int i = 1; i < a.size(); ++i) {
+        while (stk.size() > 1 && (a[i] - stk.end()[-2]).crs(stk.back() - stk.end()[-2]) >= 0) {
+            stk.pop_back();
+        }
+        stk.push_back(a[i]);
+    }
+    return stk;
+}
+
+polygon minkowski_sum(polygon a, polygon b) {
+    reorder(a), reorder(b);
+    a.push_back(a[0]), a.push_back(a[1]);
+    b.push_back(b[0]), b.push_back(b[1]);
+
+    polygon ans;
+
+    int i = 0, j = 0;
+    while (i + 2 < a.size() || j + 2 < b.size()) {
+        ans.push_back(a[i] + b[j]);
+
+        auto crs = (a[i + 1] - a[i]).crs(b[j + 1] - b[j]);
+        if (sign(crs) >= 0) {
+            i += 1;
+        }
+        if (sign(crs) <= 0) {
+            j += 1;
+        }
+    }
+
+    return ans;
+}
+
+int sign(ll x) {
+    return (x > 0) - (x < 0);
+}
+
+int sign(ll x) {
+    return (x > 0) - (x < 0);
+}
+
+struct pt {
+    ll x, y;
+
+    pt() = default;
+    pt(ll a, ll b) : x(a), y(b) {}
+    pt(int a, int b) : x(a), y(b) {}
+
+    pt operator+(pt a) const { return {x + a.x, y + a.y}; }
+    pt operator-(pt b) const { return {x - b.x, y - b.y}; }
+
+    pt rot90() const { return {-y, x}; }
+    ll len2() const { return x * x + y * y; }
+    ll dot(pt a) const { return x * a.x + y * a.y; }
+    ll crs(pt a) const { return x * a.y - y * a.x; }
+
+    bool operator<(pt b) const { return y != b.y ? y < b.y : x < b.x; }
+    bool operator>(pt b) const { return y != b.y ? y > b.y : x > b.x;}
+    bool operator==(pt b) const {return x == b.x && y == b.y; }
+};
+
+int sign(ld x) {
+    return x < -eps ? -1 : x > eps;
+}
+
+struct pt {
+    ll x, y;
+
+    pt() = default;
+
+    pt(ll a, ll b) {
+        x = a, y = b;
+    }
+
+    pt(ld a, ld b) {
+        x = a, y = b;
+    }
+
+    pt(int a, int b) {
+        x = a, y = b;
+    }
+
+    pt operator+(pt a) { return {x + a.x, y + a.y}; }
+
+    pt operator-(pt b) { return {x - b.x, y - b.y}; }
+
+    pt rot90() { return {-y, x}; }
+
+    ll len2() { return x * x + y * y; }
+
+    ld len() { return sqrt(len2()); }
+
+    ll dot(pt a) { return x * a.x + y * a.y; }
+
+    ll crs(pt a) { return x * a.y - y * a.x; }
+
+    pt operator*(ld d) { return {x * d, y * d}; }
+
+    pt operator/(ld d) { return {x / d, y / d}; }
+
+    bool operator<(pt b) {
+        if (y != b.y) return y < b.y;
+        return x < b.x;
+    }
+
+
+    bool operator>(pt b) {
+        if (y != b.y) return y > b.y;
+        return x > b.x;
+    }
+
+    bool operator==(pt b) {
+        return !sign(x - b.x) && !sign(y - b.y);
+    }
+
+    pt unit() { return *this / len(); }
+};
+
+ld angle(pt a, pt b) {
+    return atan2l(a.crs(b), a.dot(b));
+}
